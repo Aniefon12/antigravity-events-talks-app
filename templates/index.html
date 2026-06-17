@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Explorer</title>
+    <meta name="description" content="A premium, interactive dashboard for exploring, filtering, and searching Google Cloud BigQuery Release Notes.">
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (CDN) for modern, clean icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- Background Blur Decorative Elements -->
+    <div class="blur-glow glow-1"></div>
+    <div class="blur-glow glow-2"></div>
+    <div class="blur-glow glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo-container">
+                <div class="logo-icon">
+                    <i data-lucide="database"></i>
+                    <div class="logo-pulse"></div>
+                </div>
+                <div>
+                    <h1 class="header-title">BigQuery Release Explorer</h1>
+                    <p class="header-subtitle">Real-time Google Cloud release notes tracking & analysis</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="sync-status-container">
+                    <span class="status-indicator-dot" id="status-dot"></span>
+                    <span class="status-text" id="status-text">Connecting...</span>
+                </div>
+                
+                <button class="btn btn-secondary" id="refresh-btn" title="Force refresh from Google feed">
+                    <i data-lucide="refresh-cw" class="icon-spin-hover"></i>
+                    <span>Sync Feed</span>
+                </button>
+                
+                <button class="theme-toggle-btn" id="theme-toggle" title="Toggle theme">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview Dashboard -->
+        <section class="stats-grid" id="stats-container">
+            <div class="stat-card" data-category="All">
+                <div class="stat-icon-wrapper val-all">
+                    <i data-lucide="layers"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Notes</span>
+                    <h2 class="stat-value" id="stat-total">-</h2>
+                </div>
+            </div>
+            <div class="stat-card cursor-pointer" data-category="Feature" id="stat-card-feature">
+                <div class="stat-icon-wrapper val-feature">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Features</span>
+                    <h2 class="stat-value" id="stat-features">-</h2>
+                </div>
+            </div>
+            <div class="stat-card cursor-pointer" data-category="Announcement" id="stat-card-announcement">
+                <div class="stat-icon-wrapper val-announcement">
+                    <i data-lucide="megaphone"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Announcements</span>
+                    <h2 class="stat-value" id="stat-announcements">-</h2>
+                </div>
+            </div>
+            <div class="stat-card cursor-pointer" data-category="Issue" id="stat-card-issue">
+                <div class="stat-icon-wrapper val-issue">
+                    <i data-lucide="bug"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Issues Tracked</span>
+                    <h2 class="stat-value" id="stat-issues">-</h2>
+                </div>
+            </div>
+            <div class="stat-card cursor-pointer" data-category="Deprecation" id="stat-card-deprecation">
+                <div class="stat-icon-wrapper val-deprecation">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Deprecations</span>
+                    <h2 class="stat-value" id="stat-deprecations">-</h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search, Filter & Controls Panel -->
+        <section class="controls-panel">
+            <div class="search-box-wrapper">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search by keyword (e.g. 'Gemini', 'partition', 'JSON')..." autocomplete="off">
+                <button id="clear-search-btn" class="clear-btn" style="display: none;">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div class="filters-row">
+                <div class="filter-group">
+                    <span class="filter-label">Category:</span>
+                    <div class="filter-pills" id="category-pills">
+                        <button class="pill active" data-filter="All">All</button>
+                        <button class="pill" data-filter="Feature">Features</button>
+                        <button class="pill" data-filter="Announcement">Announcements</button>
+                        <button class="pill" data-filter="Issue">Issues</button>
+                        <button class="pill" data-filter="Deprecation">Deprecations</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">Timeframe:</span>
+                    <div class="filter-pills" id="time-pills">
+                        <button class="pill active" data-time="all">All Time</button>
+                        <button class="pill" data-time="7days">7 Days</button>
+                        <button class="pill" data-time="30days">30 Days</button>
+                        <button class="pill" data-time="90days">90 Days</button>
+                    </div>
+                </div>
+
+                <div class="actions-group">
+                    <button class="btn btn-outline btn-sm" id="export-json-btn" title="Export current view as JSON">
+                        <i data-lucide="download"></i>
+                        <span>JSON</span>
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="export-csv-btn" title="Export current view as CSV">
+                        <i data-lucide="file-spreadsheet"></i>
+                        <span>CSV</span>
+                    </button>
+                    <div class="sort-select-wrapper">
+                        <i data-lucide="arrow-up-down" class="sort-icon"></i>
+                        <select id="sort-select" class="sort-select">
+                            <option value="desc">Newest First</option>
+                            <option value="asc">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Filter Indicator Bar -->
+        <div class="active-filters-bar" id="active-filters-bar" style="display: none;">
+            <span class="active-filters-text" id="active-filters-text"></span>
+            <button class="btn btn-text btn-sm" id="reset-filters-btn">
+                Reset all filters
+            </button>
+        </div>
+
+        <!-- Release Notes Timeline/Feed -->
+        <main class="feed-section">
+            <!-- Loading Skeleton -->
+            <div class="loading-state" id="loading-state">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <div class="empty-icon-wrapper">
+                    <i data-lucide="inbox"></i>
+                </div>
+                <h3>No Release Notes Found</h3>
+                <p>We couldn't find any release notes matching your search or filters. Try adjusting your queries or reset filters.</p>
+                <button class="btn btn-primary" id="empty-reset-btn">Reset Filters</button>
+            </div>
+
+            <!-- Release Notes Grid/List -->
+            <div class="notes-timeline" id="notes-container">
+                <!-- Javascript will inject cards here -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-credits">
+            <p>BigQuery Release Notes Explorer &bull; Built with Flask & Vanilla Web Tech</p>
+            <p class="footer-links">
+                <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener noreferrer">
+                    <i data-lucide="rss"></i> Original Atom Feed
+                </a>
+                &bull;
+                <a href="https://cloud.google.com/bigquery/docs/release-notes" target="_blank" rel="noopener noreferrer">
+                    <i data-lucide="external-link"></i> GCP Documentation
+                </a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Release Note Detail Modal -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-badge-container">
+                    <span class="note-badge" id="modal-badge">Feature</span>
+                    <span class="modal-date" id="modal-date">June 15, 2026</span>
+                </div>
+                <button class="modal-close-btn" id="modal-close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-content">
+                <!-- HTML content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="modal-tweet" title="Share on Twitter/X">
+                    <i data-lucide="twitter"></i>
+                    <span>Tweet</span>
+                </button>
+                <button class="btn btn-outline" id="modal-copy-md">
+                    <i data-lucide="copy"></i>
+                    <span>Copy Markdown</span>
+                </button>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="modal-source-link">
+                    <span>View in GCP Console</span>
+                    <i data-lucide="external-link"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Twitter Composer & Preview Modal -->
+    <div class="modal-overlay" id="tweet-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-badge-container">
+                    <span class="note-badge Announcement">Twitter Composer</span>
+                </div>
+                <button class="modal-close-btn" id="tweet-modal-close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="composer-container">
+                    <label for="tweet-textarea" class="composer-label">Edit your Tweet:</label>
+                    <textarea id="tweet-textarea" class="composer-textarea" rows="4" placeholder="What's happening?"></textarea>
+                    
+                    <div class="composer-meta">
+                        <span id="tweet-char-count" class="char-count">0 / 280</span>
+                    </div>
+
+                    <!-- Twitter Mockup Preview Card -->
+                    <div class="twitter-preview-card">
+                        <div class="twitter-preview-header">
+                            <div class="twitter-avatar">
+                                <i data-lucide="user"></i>
+                            </div>
+                            <div class="twitter-user-info">
+                                <span class="twitter-display-name">GCP Cloud Explorer</span>
+                                <span class="twitter-handle">@gcp_explorer &bull; Just now</span>
+                            </div>
+                            <div class="twitter-x-logo">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" class="x-svg"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+                            </div>
+                        </div>
+                        <div class="twitter-preview-text" id="twitter-preview-text">
+                            <!-- Text updates dynamically -->
+                        </div>
+                        <div class="twitter-preview-link-card" id="twitter-preview-link-card">
+                            <div class="link-card-image">
+                                <i data-lucide="database"></i>
+                            </div>
+                            <div class="link-card-info">
+                                <span class="link-card-domain">cloud.google.com</span>
+                                <span class="link-card-title" id="link-card-title">BigQuery Release Notes</span>
+                                <span class="link-card-desc">Official Google Cloud BigQuery release notes and updates tracking feed.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="tweet-modal-cancel">Cancel</button>
+                <button class="btn btn-primary" id="tweet-modal-send">
+                    <i data-lucide="twitter"></i>
+                    <span>Post Tweet</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
