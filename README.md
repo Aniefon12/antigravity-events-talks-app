@@ -14,7 +14,8 @@ An interactive web application built with **Python Flask** and **Vanilla Web Tec
 5. **Exports & Snippets**:
    - Copy a release note snippet formatted as Markdown with a single click.
    - Export filtered notes directly as JSON or CSV files.
-6. **Theme Management**: Smooth toggle between light and dark modes with persistent local storage.
+6. **Twitter Composer & Mockup Preview**: Edit release notes before tweeting inside a custom composer equipped with a 280-character count tracker and a live Twitter post mockup card.
+7. **Theme Management**: Smooth toggle between light and dark modes with persistent local storage.
 
 ## Project Structure
 
