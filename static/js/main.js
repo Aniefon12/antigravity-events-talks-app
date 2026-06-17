@@ -68,6 +68,7 @@ const tweetModalClose = document.getElementById('tweet-modal-close');
 const tweetModalCancel = document.getElementById('tweet-modal-cancel');
 const tweetModalSend = document.getElementById('tweet-modal-send');
 const linkCardTitle = document.getElementById('link-card-title');
+const scrollToTopBtn = document.getElementById('scroll-to-top-btn');
 
 // Active modal release item reference
 let activeModalItem = null;
@@ -211,6 +212,10 @@ function setupEventListeners() {
     });
     tweetTextarea.addEventListener('input', updateTweetPreview);
     tweetModalSend.addEventListener('click', sendTweet);
+
+    // Scroll to Top Actions
+    window.addEventListener('scroll', handleWindowScroll);
+    scrollToTopBtn.addEventListener('click', scrollToTop);
 }
 
 // Fetch Release Notes from API
@@ -881,4 +886,21 @@ function toggleTheme() {
     document.documentElement.setAttribute('data-theme', newTheme);
     localStorage.setItem('theme', newTheme);
     showToast(`Switched to ${newTheme} mode`, 'info');
+}
+
+// Show/Hide Scroll to Top Floating Button based on scroll position
+function handleWindowScroll() {
+    if (window.scrollY > 300) {
+        scrollToTopBtn.classList.add('visible');
+    } else {
+        scrollToTopBtn.classList.remove('visible');
+    }
+}
+
+// Perform smooth scroll back to top of document
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
 }
